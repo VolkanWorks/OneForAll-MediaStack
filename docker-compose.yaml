@@ -7,8 +7,6 @@ networks:
     external: true
   starr:
     external: true
-  jellystat:
-    external: true
       
 services:
 
@@ -18,27 +16,28 @@ services:
   #This can also be replaced by Emby/Plex
   jellyfin:
     image: ghcr.io/linuxserver/jellyfin:latest
+    platform: linux/amd64
     container_name: jellyfin
     environment:
       - JELLYFIN_PublishedServerUrl=${JELLYFIN_URL}
       - PUID=${PUID}
       - PGID=${PGID}
-      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES}
-      - NVIDIA_DRIVER_CAPABILITIES=${NVIDIA_DRIVER_CAPABILITIES}
+        # - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES}
+        # - NVIDIA_DRIVER_CAPABILITIES=${NVIDIA_DRIVER_CAPABILITIES}
       
     ports:
       - 8096:8096
       - 8920:8920
     devices:
      - /dev/dri:/dev/dri #Required for jellyfin HW transcoding / QuickSync
-    runtime: nvidia
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: ["gpu", "utility"]
+      #runtime: nvidia
+      #  deploy:
+      #    resources:
+      #      reservations:
+      #        devices:
+      #          - driver: nvidia
+      #            count: 1
+      #            capabilities: ["gpu", "utility"]
     volumes:
       - ${BASE_PATH}/jellyfin/config:/config
       - ${MEDIA_SHARE}/media:/media
@@ -47,28 +46,11 @@ services:
     networks:
       - proxy
       - starr
-      
-  listsync:
-    image: ghcr.io/woahai321/list-sync:main
-    container_name: listsync
-    environment:
-      - OVERSEERR_URL=${OVERSEERR_URL}
-      - OVERSEERR_API_KEY=${OVERSEERR_API_KEY}
-      - OVERSEERR_USER_ID=${OVERSEERR_USER_ID:-1}
-      - SYNC_INTERVAL=${SYNC_INTERVAL:-24}
-      - AUTOMATED_MODE=true
-      - OVERSEERR_4K=${OVERSEERR_4K:-false}
-      - IMDB_LISTS=${IMDB_LISTS}
-      - TRAKT_LISTS=${TRAKT_LISTS}
-      - LETTERBOXD_LISTS=${LETTERBOXD_LISTS}
-    volumes:
-      - ./data:/usr/src/app/data
-      - ./.env:/usr/src/app/.env
-    restart: unless-stopped
 
   #Radarr - used to find movies automatically
   radarr:
     image: lscr.io/linuxserver/radarr:latest
+    platform: linux/amd64
     container_name: radarr
     environment:
       - PUID=${PUID}
@@ -87,6 +69,7 @@ services:
   #Sonarr - used to find shows automatically
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
+    platform: linux/amd64
     container_name: sonarr
     environment:
       - PUID=${PUID}
@@ -101,61 +84,11 @@ services:
       proxy:
       starr:
     restart: unless-stopped
-  
-  #Readarr - Used to download books
-  readarr:
-    image: lscr.io/linuxserver/readarr:develop
-    container_name: readarr
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - ${BASE_PATH}/readarr/config:/config
-      - ${MEDIA_SHARE}:/data
-    ports:
-      - 8787:8787
-    networks:
-      - proxy
-      - starr
-    restart: unless-stopped
-    
-  #Lidarr - Used to download music 
-  lidarr:
-    image: lscr.io/linuxserver/lidarr:latest
-    container_name: lidarr
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - ${BASE_PATH}/lidarr/config:/config
-      - ${MEDIA_SHARE}:/data
-    ports:
-      - 8686:8686
-    networks:
-      - proxy
-      - starr
-    restart: unless-stopped
-
-  #Kapowarr - Used to download comics
-  kapowarr:
-    image: 'mrcas/kapowarr:latest'
-    container_name: kapowarr
-    network_mode: "host"
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - ${BASE_PATH}/kapowarr/config:/app/db
-      - ${MEDIA_SHARE}/temp_downloads:/app/temp_downloads
-      - ${MEDIA_SHARE}:/data
-    restart: unless-stopped
     
   #Prowlarr - manages your Sonarr, Radarr and download client
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
+    platform: linux/amd64
     container_name: prowlarr
     network_mode: "host"
     environment:
@@ -170,6 +103,7 @@ services:
   autobrr:
     container_name: autobrr
     image: ghcr.io/autobrr/autobrr:latest
+    platform: linux/amd64
     restart: unless-stopped
     network_mode: "host"
     environment:
@@ -182,6 +116,7 @@ services:
   #jellyseer - allows users to request media on their own
   jellyseerr:
     image: fallenbagel/jellyseerr:latest
+    platform: linux/amd64
     container_name: jellyseerr
     environment:
       - PUID=${PUID}
@@ -201,6 +136,7 @@ services:
   flaresolverr:
     # DockerHub mirror flaresolverr/flaresolverr:latest
     image: alexfozor/flaresolverr:pr-1300-experimental
+    platform: linux/amd64
     container_name: flaresolverr
     network_mode: "host"
     environment:
@@ -217,6 +153,7 @@ services:
   #You can also use RuTorrent, Transmisson or Deluge
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
+    platform: linux/amd64
     container_name: qbittorrent
     network_mode: "host"
     environment:
@@ -237,6 +174,7 @@ services:
   tdarr:
     container_name: tdarr
     image: ghcr.io/haveagitgat/tdarr:latest
+    platform: linux/amd64
     restart: unless-stopped
     ports:
       - 8265:8265 # webUI port
@@ -253,8 +191,8 @@ services:
       - internalNode=true
       - inContainer=true
       - ffmpegVersion=7
-      - NVIDIA_DRIVER_CAPABILITIES=all
-      - NVIDIA_VISIBLE_DEVICES=all
+        # - NVIDIA_DRIVER_CAPABILITIES=all
+        # - NVIDIA_VISIBLE_DEVICES=all
     volumes:
       - ${BASE_PATH}/tdarr/server:/app/server
       - ${BASE_PATH}/tdarr/configs:/app/configs
@@ -263,13 +201,14 @@ services:
       - ${TRANSCODE_PATH:-/transcode_cache}:/temp
     devices:
      - /dev/dri:/dev/dri #Required for HW transcoding /share QuickSync
-    deploy:
-      resources:
-        reservations:
-          devices:
-          - driver: nvidia
-            count: all
-            capabilities: [gpu]
+      #runtime: nvidia
+      #  deploy:
+      #    resources:
+      #      reservations:
+      #        devices:
+      #          - driver: nvidia
+      #            count: 1
+      #            capabilities: ["gpu", "utility"]
     networks:
       - proxy
       
@@ -277,6 +216,7 @@ services:
   bazarr:
     container_name: bazarr
     image: lscr.io/linuxserver/bazarr:latest
+    platform: linux/amd64
     restart: unless-stopped
     environment:
       - PUID=${PUID}
@@ -290,31 +230,11 @@ services:
     networks:
       - starr
       - proxy
-      
-  #Wizarr - Allows you to create a share link that you can send to users to invite them to your media server
-  wizarr:
-    container_name: wizarr
-    image: ghcr.io/wizarrrr/wizarr:latest
-    ports:
-      - 5690:5690
-    volumes:
-      - ${BASE_PATH}/wizarr/data/database:/data/database
-    networks:
-      - proxy
-      - starr
-      
-  #Dozzle - Used to easily view logs of any container in real time!    
-  dozzle:
-    container_name: dozzle
-    image: amir20/dozzle:latest
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    ports:
-      - 9999:8080
     
   #Unpacker - Used to unzip zipped files
   unpackerr:
     image: ghcr.io/hotio/unpackerr:latest
+    platform: linux/amd64
     container_name: unpackerr
 
     volumes:
@@ -348,38 +268,9 @@ services:
     networks:
       - starr
 
-  cabernet:
-    image: ghcr.io/cabernetwork/cabernet:latest
-    container_name: cabernet
-    volumes:
-      - ${BASE_PATH}/cabernet/extensions:/app/plugins_ext
-      - ${BASE_PATH}/cabernet/data:/app/data
-    ports:
-      - 5004:5004/tcp
-      - 6077:6077/tcp
-    environment:
-      - TZ=${TZ}
-      - PUID=${PUID}
-      - PGID=${PGID}
-    networks:
-      - proxy
-
-  homarr:
-    container_name: homarr
-    image: ghcr.io/ajnart/homarr:latest
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock # Optional, only if you want docker integration
-      - ${BASE_PATH}/homarr/configs:/app/data/configs
-      - ${BASE_PATH}/homarr/icons:/app/public/icons
-      - ${BASE_PATH}/homarr/data:/data
-    ports:
-      - 7575:7575
-    networks:
-      - proxy
-
   decluttarr:
     image: ghcr.io/manimatter/decluttarr:latest
+    platform: linux/amd64
     container_name: decluttarr
     restart: always
     environment:
@@ -420,50 +311,11 @@ services:
      ## Sonarr
      SONARR_URL: http://sonarr:8989
      SONARR_KEY: $SONARR_KEY
-     ## Lidarr
-     LIDARR_URL: http://lidarr:8686
-     LIDARR_KEY: $LIDARR_KEY
-     ## Readarr
-     READARR_URL: http://readarr:8787
-     READARR_KEY: $READARR_KEY
      ## qBitorrent
      QBITTORRENT_URL: http://qbittorrent:8080
      QBITTORRENT_USERNAME: $QBIT_USER
      QBITTORRENT_PASSWORD: $QBIT_PASS
     networks:
       - starr
-      - proxy
-
-  jellystat-db:
-    image: postgres:15.2
-    container_name: jellystat-db
-    environment:
-      POSTGRES_DB: 'jfstat'
-      POSTGRES_USER: ${JELLYSTATDB_USER:-postgres}
-      POSTGRES_PASSWORD: ${JELLYSTATDB_PASS:-password}
-    volumes:
-      - ${BASE_PATH}/jellystat/postgres-data:/var/lib/postgresql/data # Mounting the volume
-    restart: unless-stopped
-    networks:
-      - jellystat
-
-  jellystat:
-    image: cyfershepard/jellystat:latest
-    container_name: jellystat
-    environment:
-      POSTGRES_USER: ${JELLYSTATDB_USER:-postgres}
-      POSTGRES_PASSWORD: ${JELLYSTATDB_PASS:-password}
-      POSTGRES_IP: jellystat-db
-      POSTGRES_PORT: 5432
-      JWT_SECRET: ${JWT_SECRET:-'my-secret-jwt-key'}
-    ports:
-      - 3000:3000 #Server Port
-    volumes:
-      - ${BASE_PATH}/jellystat/postgres-backup:/app/backend/backup-data # Mounting the volume
-    depends_on:
-      - jellystat-db
-    restart: unless-stopped
-    networks:
-      - jellystat
       - proxy
 
