@@ -90,22 +90,25 @@ Inside `/volume/jellyfin/home`, everything should be created automatically by th
 
 - Add torrent client
 
-    Go to Settings > Download Clients > Add > qBittorent
-    Add the host: {your machine's local IP}
-    Add the port: 8080
-    Add the username: <qBittorrent_username>
-    Add the password: <qBittorrent_password>
-    Enable the Remove Completed option.
+    * Go to Settings > Download Clients > Add > qBittorent
+    * Add the host: {your machine's local IP}
+    * Add the port: 8080
+    * Add the username: <qBittorrent_username>
+    * Add the password: <qBittorrent_password>
+    * Enable the Remove Completed option.
         This will copy the download from the downloads directory to the destination directory for the service. Once the seeding limits are reached, it will delete the torrent and its files from the downloads directory.
+        
         More information on sonarrs's wiki page and radarr's wiki page under Remove Completed Downloads. They should all have the same idea though.
-    Add Remote Path Mapping
+    * Add Remote Path Mapping
         Host: {your host's IP}
+        
         Remote Path: /downloads/
+        
         Local Path: /data/downloads/
 
 - Set the root directories to be the following
 
-    Go to Settings > Media Management
+    * Go to Settings > Media Management
 
      - Sonarr 	/data/media/tv-shows/
      - Radarr 	/data/media/movies/
@@ -114,49 +117,64 @@ Inside `/volume/jellyfin/home`, everything should be created automatically by th
 
 - Adjust quality definitions (Optional)
 
-    Go to Settings > Quality
-        Set the Size Limit or Megabytes Per Minute (or equivalent) to appropriate numbers
-            This will ensure your downloads are not "too big"
-        For movies and shows, 2-3GiB/h would usually be sufficient as the Preferred value, and you can leave the Max value a bit higher to ensure a better chance of download grabs
+    * Go to Settings > Quality
+        * Set the Size Limit or Megabytes Per Minute (or equivalent) to appropriate numbers
+              This will ensure your downloads are not "too big"
+        * For movies and shows, 2-3GiB/h would usually be sufficient as the Preferred value, and you can leave the Max value a bit higher to ensure a better chance of download grabs
             Min: 0
             Preferred: 30
             Max: 70 (you can also use 2000 but you might get bigger files more often)
 
 - Avoid certain codecs (Optional)
+    
     Roughly follow [this TRaSH guide](https://trash-guides.info/Sonarr/sonarr-collection-of-custom-formats/).
     
     For example, my GPU doesn't support AV1, so I'll follow [this example](https://trash-guides.info/Sonarr/sonarr-collection-of-custom-formats/#av1).
-        Copy the JSON example.
-        Go to Settings > Custom Formats.
-        Click import and paste the JSON.
-        It should already have a very low priority. If it's not the case, set it.
+    
+    * Copy the JSON example.
+        
+    * Go to Settings > Custom Formats.
+        
+    * Click import and paste the JSON.
+        
+    * It should already have a very low priority. If it's not the case, set it.
 
 - Set language profile
-    Go to Settings > Profiles
-        If present, for all relevant profiles (or just all of them), set the Language for the profile to be Original (or whatever language you prefer it to be instead) to download the media in that specific language.
-    [EXPERIMENTAL] Enforce downloads of original language media only
-        Go to Settings > Custom Formats
-            Add a new Custom Format with Language Condition
-                Set Language: Original
-                Set Required: True
-        Go to Settings > Profiles
-            Select all [relevant] profiles and set the following
-                Minimum Custom Format Score to 0 (sum of the custom formats scores)
-                Your new Custom Format's score to be 0 (if the value is lower than the minimum score then downloads will be blocked)
+    * Go to Settings > Profiles
 
-- (Setup Prowlarr)[https://github.com/Kimi450/ubuntu_server/blob/main/README.md#setup-prowlarr]
+    * If present, for all relevant profiles (or just all of them), set the Language for the profile to be Original (or whatever language you prefer it to be instead) to download the media in that specific language.
+    [EXPERIMENTAL] Enforce downloads of original language media only
+        
+    * Go to Settings > Custom Formats
+            
+        Add a new Custom Format with Language Condition
+                
+        Set Language: Original
+                
+        Set Required: True
+        
+    * Go to Settings > Profiles
+        
+        Select all [relevant] profiles and set the following
+                
+        Minimum Custom Format Score to 0 (sum of the custom formats scores)
+                
+        Your new Custom Format's score to be 0 (if the value is lower than the minimum score then downloads will be blocked)
+
+- [Setup Prowlarr](https://github.com/Kimi450/ubuntu_server/blob/main/README.md#setup-prowlarr)
+    
     Use your machine's local IP instead of the service's resolved name.
 
-- (Setup Bazarr)[https://github.com/Kimi450/ubuntu_server/blob/main/README.md#setup-bazarr]
+- [Setup Bazarr](https://github.com/Kimi450/ubuntu_server/blob/main/README.md#setup-bazarr)
 
-- (Setup Jellyseerr)[https://github.com/Kimi450/ubuntu_server/blob/main/README.md#setup-jellyseerr]
+- [Setup Jellyseerr](https://github.com/Kimi450/ubuntu_server/blob/main/README.md#setup-jellyseerr)
 
 
 ## Nice-to-have Extra Services
 
 ### YouTube Archiver with MeTube and Jellyfin
 
-You can create a YouTube archiver very easily with a service such as (MeTube)[https://github.com/alexta69/metube]. Make sure you point its volumes to a directory inside the Jellyfin media share for easy library creation. An example docker compose with a valid config for this setup would be:
+You can create a YouTube archiver very easily with a service such as [MeTube](https://github.com/alexta69/metube). Make sure you point its volumes to a directory inside the Jellyfin media share for easy library creation. An example docker compose with a valid config for this setup would be:
 
 ```
 services:
@@ -179,6 +197,5 @@ services:
 
 ### Watchtower
 
-Watchtower makes sure your containers are up to date. Follow the official instructions, but it should be set and forget.
+Watchtower makes sure your containers are up to date. Follow the [official instructions](https://github.com/containrrr/watchtower), but it should be set and forget.
 
-(Instructions)[https://github.com/containrrr/watchtower]
