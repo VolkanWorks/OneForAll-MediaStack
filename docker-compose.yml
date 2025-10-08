@@ -65,6 +65,13 @@ services:
       proxy:
       starr:
     restart: unless-stopped
+    depends_on:
+      qbittorrent:
+        condition: service_healthy
+        restart: true
+      prowlarr:
+        condition: service_healthy
+        restart: true
     
   #Sonarr - used to find shows automatically
   sonarr:
@@ -84,6 +91,13 @@ services:
       proxy:
       starr:
     restart: unless-stopped
+    depends_on:
+      qbittorrent:
+        condition: service_healthy
+        restart: true
+      prowlarr:
+        condition: service_healthy
+        restart: true
     
   #Prowlarr - manages your Sonarr, Radarr and download client
   prowlarr:
@@ -98,6 +112,10 @@ services:
     volumes:
       - ${BASE_PATH}/prowlarr/config:/config
     restart: unless-stopped
+    depends_on:
+      flaresolverr:
+        condition: service_healthy
+        restart: true
     
   #Autobrr - used to grab torrents using the trackers IRC channel - Increases seeding due to grabbing content before RSS feed
   autobrr:
@@ -131,6 +149,13 @@ services:
     ports:
       - 5055:5055
     restart: unless-stopped
+    depends_on:
+      sonarr:
+        condition: service_healthy
+        restart: true
+      radarr:
+        condition: service_healthy
+        restart: true
     
   #Flaresolerr - Used as a proxy server to bypass Cloudflare and DDoS-GUARD protection.
   flaresolverr:
